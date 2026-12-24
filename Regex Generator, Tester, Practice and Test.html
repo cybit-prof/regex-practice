@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Regex Generator, Tester, Practice and Test</title>
+<meta name="claude:search" content="A regular expression (regex) learning tool with four tabs. Generate builds a pattern from options and explains every piece. Test highlights matches live in your own text with a cheat sheet. Command line shows the pattern translated for grep, sed, awk, find, perl and more. Practice checks your pattern against should-match and should-not-match examples. Build is a scored 10-question test with streak bonuses and a saved best score. Similar to a regex builder, regex101 style tester or quiz.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;700&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+:root{--bg:#eef1f4;--panel:#fff;--ink:#17212b;--mute:#5b6875;--line:#d3dae1;--accent:#0b6b5f;--accent-ink:#fff;--term:#14212c;--term-ink:#e4edf3;--t1:#7fd6c4;--t2:#f2c879;--t3:#9cc2ff;--t4:#f29fb3;--t5:#c3e88d;--warn-bg:#fff1e0;--warn-ink:#8a3b00;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#10171d;--panel:#18222b;--ink:#e6edf2;--mute:#93a3b0;--line:#2b3946;--accent:#5fd0bb;--accent-ink:#06211c;--term:#0a1117;--warn-bg:#3a2810;--warn-ink:#ffc588;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#10171d;--panel:#18222b;--ink:#e6edf2;--mute:#93a3b0;--line:#2b3946;--accent:#5fd0bb;--accent-ink:#06211c;--term:#0a1117;--warn-bg:#3a2810;--warn-ink:#ffc588;color-scheme:dark}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 "Bricolage Grotesque",system-ui,-apple-system,"Segoe UI",sans-serif}
+.mono,code,input,select{font-family:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace}
+header{background:#14213d;color:#f4f7fb;padding:24px max(20px,calc((100% - 1120px)/2)) 18px;margin:0}
+header h1{color:#f4f7fb}
+header .home,header .rst{background:rgba(255,255,255,.08);color:#f4f7fb;border-color:rgba(255,255,255,.28)}
+header .rst:hover{border-color:#f2c879}
+header .tabs button{background:rgba(255,255,255,.08);color:#f4f7fb;border-color:rgba(255,255,255,.28)}
+header .tabs button[aria-selected=true]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+header :focus-visible{outline-color:#7fd6c4}
+header .tabs{flex-wrap:wrap}
+h1{font-size:clamp(1.8rem,4vw,2.6rem);line-height:1.1;margin:0 0 6px;letter-spacing:-.02em}
+header p{margin:0;color:#b8c4d9;max-width:60ch}
+main{max-width:1120px;margin:0 auto;padding:16px 20px 48px;display:grid;grid-template-columns:260px minmax(0,1fr);gap:20px}
+@media (max-width:760px){main{grid-template-columns:1fr}}
+nav{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px;align-self:start}
+nav input[type=search]{width:100%;padding:8px 10px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);font-size:.85rem;margin-bottom:8px}
+.cat{font-weight:700;font-size:.85rem;color:var(--mute);margin:12px 4px 4px}
+.tool{display:block;width:100%;text-align:left;border:0;background:none;color:var(--ink);padding:7px 10px;border-radius:6px;font:inherit;font-size:.95rem;cursor:pointer}
+.tool:hover{background:var(--bg)}
+.tool[aria-current=true]{background:var(--accent);color:var(--accent-ink)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+@media (max-width:760px){.toollist{display:flex;flex-wrap:wrap;gap:4px}.cat{width:100%}.tool{width:auto;border:1px solid var(--line)}}
+section.work{min-width:0}
+.out{background:var(--term);color:var(--term-ink);border-radius:10px;padding:16px}
+.cmd{font-size:1rem;line-height:1.7;word-break:break-word;margin:0 0 12px;white-space:pre-wrap}
+.cmd .p0{color:var(--t1)}.cmd .p1{color:var(--t2)}.cmd .p2{color:var(--t3)}.cmd .p3{color:var(--t4)}.cmd .p4{color:var(--t5)}
+.cmd .ps{opacity:.6;user-select:none}
+.bar{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+button.copy{background:var(--accent);color:var(--accent-ink);border:0;border-radius:6px;padding:8px 16px;font:inherit;font-weight:700;cursor:pointer}
+.sudo{display:flex;gap:6px;align-items:center;font-size:.9rem;color:#b9c8d3}
+.warn{background:var(--warn-bg);color:var(--warn-ink);border-radius:8px;padding:10px 14px;margin-top:14px;font-size:.92rem}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:18px;margin-top:14px}
+.card h2{font-size:1.2rem;margin:0 0 2px}
+.card .d{color:var(--mute);margin:0 0 14px}
+.fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px 16px}
+label.f{display:flex;flex-direction:column;gap:4px;font-size:.88rem;font-weight:600}
+label.f input[type=text],label.f select{padding:8px 10px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);font-size:.9rem;width:100%}
+label.c{display:flex;gap:8px;align-items:center;font-size:.92rem;padding:4px 0}
+.legend{list-style:none;padding:0;margin:0;display:grid;gap:8px}
+.legend li{display:grid;grid-template-columns:minmax(90px,auto) 1fr;gap:12px;align-items:baseline}
+.legend code{padding:2px 8px;border-radius:5px;background:var(--bg);border:1px solid var(--line);font-size:.85rem;word-break:break-all}
+@media (max-width:520px){.legend li{grid-template-columns:1fr;gap:2px}}
+.empty{color:var(--mute);font-size:.9rem}
+[hidden]{display:none!important}
+.tabs{display:flex;gap:6px;margin-top:18px}
+.tabs button{border:1px solid var(--line);background:var(--panel);color:var(--ink);font:inherit;font-weight:700;padding:8px 18px;border-radius:8px;cursor:pointer}
+.tabs button[aria-selected=true]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+#practice{display:block;max-width:760px}
+.pbar{height:6px;background:var(--line);border-radius:3px;overflow:hidden;margin:6px 0 14px}
+.pbar i{display:block;height:100%;background:var(--accent)}
+.pnav{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:6px}
+.pnav button{width:34px;height:34px;border-radius:6px;border:1px solid var(--line);background:var(--panel);color:var(--ink);font:inherit;font-weight:600;cursor:pointer}
+.pnav button.done{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.pnav button[aria-current=true]{outline:2px solid var(--ink);outline-offset:2px}
+.pill{display:inline-block;font-size:.8rem;font-weight:700;padding:2px 10px;border-radius:99px;background:var(--bg);border:1px solid var(--line);color:var(--mute)}
+.pq{font-size:1.35rem;line-height:1.3;margin:10px 0 16px}
+.term{display:flex;gap:8px;align-items:center;background:var(--term);border-radius:8px;padding:6px 6px 6px 14px}
+.term span{color:var(--t1);font-family:"JetBrains Mono",ui-monospace,monospace}
+.term input{flex:1;min-width:0;background:none;border:0;color:var(--term-ink);font-size:1rem;padding:8px 4px}
+.term input:focus-visible{outline:none}
+.term:focus-within{outline:2px solid var(--accent)}
+.acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.acts button{border:1px solid var(--line);background:var(--panel);color:var(--ink);font:inherit;padding:7px 14px;border-radius:6px;cursor:pointer}
+.acts button.main{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);font-weight:700}
+.fb{margin-top:14px;padding:10px 14px;border-radius:8px;background:var(--bg);border-left:4px solid var(--line)}
+.fb.ok{border-left-color:var(--accent)}
+.fb.no{border-left-color:#d97a1c}
+.fb code{word-break:break-all}
+#quiz{display:block;max-width:760px}
+.stats{display:flex;flex-wrap:wrap;gap:6px 22px;color:var(--mute);font-size:.9rem}
+.stats b{color:var(--ink)}
+.tray{min-height:54px;background:var(--term);border-radius:8px;padding:8px;display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:14px 0 10px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:.92rem;padding:6px 11px;border-radius:6px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer}
+.tray .chip{background:var(--bg)}
+.opts{display:grid;gap:8px;margin-top:14px}
+.opt{text-align:left;font:inherit;padding:10px 14px;border-radius:8px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer}
+.opt.right{border-color:var(--accent);border-width:2px;font-weight:700}
+.opt.wrong{border-color:#d97a1c;border-width:2px}
+.big{font-size:3.4rem;font-weight:700;line-height:1;letter-spacing:-.02em}
+.brk{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:16px 0}
+.brk div{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:10px 12px;color:var(--mute);font-size:.88rem}
+.brk b{display:block;color:var(--ink);font-size:1.2rem}
+.miss{margin:8px 0 0;padding-left:18px}
+.miss li{margin-bottom:8px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:14px}
+.home,.rst{font:inherit;font-size:.9rem;font-weight:700;padding:7px 14px;border-radius:8px;border:1px solid var(--line);background:var(--panel);color:var(--ink);text-decoration:none;cursor:pointer}
+.rst:hover{border-color:#d97a1c}
+.ov{position:fixed;inset:0;background:rgba(5,10,15,.6);display:flex;align-items:center;justify-content:center;padding:20px;z-index:50}
+.dlg{background:var(--panel);color:var(--ink);border-radius:12px;padding:22px;max-width:420px;width:100%;border:1px solid var(--line)}
+.dlg h2{margin:0 0 8px;font-size:1.25rem}
+.dlg p{margin:0 0 18px;color:var(--mute)}
+.dlg .acts{margin:0;justify-content:flex-end}
+.dlg .acts button.danger{background:#c4501b;border-color:#c4501b;color:#fff;font-weight:700}
+.grp{display:flex;gap:8px}
+.home{cursor:pointer}
+.dlg .acts a.go{font:inherit;font-weight:700;padding:7px 14px;border-radius:6px;background:var(--accent);color:var(--accent-ink);text-decoration:none;border:1px solid var(--accent)}
+#paths{display:block;max-width:760px}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;margin-bottom:6px}
+.two>div{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:12px}
+pre.tree{background:var(--term);color:var(--term-ink);border-radius:8px;padding:12px 14px;overflow-x:auto;font-size:.85rem;line-height:1.5;margin:10px 0}
+.pgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px 14px;margin-bottom:10px}
+#tst,#prc,#qz{display:block;max-width:760px}
+textarea{width:100%;font-family:"JetBrains Mono",ui-monospace,monospace;font-size:.9rem;padding:10px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);resize:vertical}
+.prev{white-space:pre-wrap;word-break:break-word;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:12px;font-size:.9rem;line-height:1.6}
+mark{background:#f2c879;color:#17212b;border-radius:3px;padding:0 2px}
+.ex{display:grid;gap:6px;margin:6px 0}
+.ex .row{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:12px;align-items:center;padding:7px 12px;background:var(--bg);border:1px solid var(--line);border-radius:8px;border-left:4px solid var(--line)}
+.ex .row code{word-break:break-all}
+.ex .tag{font-size:.8rem;color:var(--mute)}
+.ex .res{min-width:96px;font-size:.85rem;font-weight:700;text-align:right}
+.ex .row.good{border-left-color:var(--accent)}.ex .row.bad{border-left-color:#d97a1c}
+@media (max-width:520px){.ex .row{grid-template-columns:1fr auto}.ex .res{grid-column:1/-1;text-align:left}}
+#cli{display:block;max-width:760px}
+.crow{margin:16px 0 0}
+.crow .ch{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.mini{font:inherit;font-size:.82rem;font-weight:700;padding:3px 12px;border-radius:6px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer}
+.cpre{background:var(--term);color:var(--term-ink);border-radius:8px;padding:10px 12px;margin:6px 0 8px;white-space:pre-wrap;word-break:break-all;font-size:.9rem;line-height:1.5}
+</style>
+</head>
+<body>
+<header>
+<div class="top"><a class="home" id="home" href="https://cybit-prof.github.io" target="_blank" rel="noopener">Home</a><span class="grp"><button type="button" class="home" id="theme" aria-pressed="false">Dark mode</button><button type="button" class="rst" id="reset">Reset</button></span></div>
+<h1>Learn regular expressions</h1>
+<p>Build a pattern from a few options and see what every piece does. Test it live on your own text, see how to use it with grep, sed, awk and find, practise against matching and non-matching examples, then take a scored test.</p>
+<div class="tabs" role="tablist"><button type="button" role="tab" id="tab-gen" aria-selected="true">Generate</button><button type="button" role="tab" id="tab-tst" aria-selected="false">Test</button><button type="button" role="tab" id="tab-cli" aria-selected="false">Command line</button><button type="button" role="tab" id="tab-prc" aria-selected="false">Practice</button><button type="button" role="tab" id="tab-qz" aria-selected="false">Build</button></div>
+</header>
+<main id="gen">
+<nav aria-label="Pattern builders"><div id="list" class="toollist"></div></nav>
+<section class="work">
+<div class="out">
+<pre class="cmd mono" id="cmd" aria-live="polite"></pre>
+<div class="bar"><button class="copy" id="copy" type="button">Copy regex</button><button class="copy" id="totest" type="button" style="background:transparent;border:1px solid var(--t1);color:var(--t1)">Try it in Test</button><button class="copy" id="tocli" type="button" style="background:transparent;border:1px solid var(--t1);color:var(--t1)">Use on the command line</button><span class="sudo">Flags: <label><input type="checkbox" id="fi"> i</label><label><input type="checkbox" id="fg" checked> g</label><label><input type="checkbox" id="fm"> m</label></span></div>
+</div>
+<div id="warn"></div>
+<div class="card"><h2 id="title"></h2><p class="d" id="desc"></p><div class="fields" id="fields"></div></div>
+<div class="card"><h2>What each part does</h2><ul class="legend" id="legend"></ul></div>
+</section>
+</main>
+<main id="tst" hidden><div id="tbox"></div></main>
+<main id="cli" hidden><div id="cbox"></div></main>
+<main id="prc" hidden><div id="pbox"></div></main>
+<main id="qz" hidden><div id="qbox"></div></main>
+<div class="ov" id="ov" hidden><div class="dlg" role="dialog" aria-modal="true" aria-labelledby="dt"><h2 id="dt">Reset everything?</h2><p>This clears your practice progress, your best test score, and the options you set in the generator and tester. It cannot be undone.</p><div class="acts"><button type="button" id="rc">Cancel</button><button type="button" class="danger" id="rok">Reset everything</button></div></div></div>
+<div class="ov" id="ov2" hidden><div class="dlg" role="dialog" aria-modal="true" aria-labelledby="dt2"><h2 id="dt2">Leave this page?</h2><p>You are about to go to cybit-prof.github.io, which opens in a new tab. Your progress here stays saved in this browser, but anything you were halfway through typing is not kept.</p><div class="acts"><button type="button" id="hc">Stay here</button><a class="go" id="hgo" href="https://cybit-prof.github.io" target="_blank" rel="noopener">Go to home</a></div></div></div>
+<script>
+const $=id=>document.getElementById(id);
+const mk=(t,p,k)=>{const e=document.createElement(t);Object.assign(e,p||{});(k||[]).forEach(x=>e.append(x));return e};
+const sk=k=>{try{return localStorage.getItem(k)}catch(e){return null}};
+const ss=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
+const shuf=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const qb=(t,fn,cls)=>mk('button',{type:'button',textContent:t,className:cls||'',onclick:fn});
+const esc=s=>s.replace(/[.*+?^${}()|[\]\\\/]/g,'\\$&');
+const escSet=s=>s.replace(/[\]\\^-]/g,'\\$&');
+const tryRe=(p,f)=>{try{return[new RegExp(p,f||''),null]}catch(e){return[null,e.message.replace(/^Invalid regular expression: /,'')]}};
+const parseIn=s=>{const m=/^\/(.*)\/([a-z]*)$/s.exec(s.trim());return m?[m[1],m[2]]:[s.trim(),'']};
+const T=(id,label,ph,def)=>({id,label,t:'text',ph:ph||'',def:def||''});
+const S=(id,label,opts,def)=>({id,label,t:'select',opts,def:def||opts[0][0]});
+const C=(id,label,def)=>({id,label,t:'check',def:!!def});
+const anch=(pos,o)=>{if(pos==='start'||pos==='full')o.unshift(['^','Anchor: the match must begin at the start of the line.']);if(pos==='end'||pos==='full')o.push(['$','Anchor: the match must finish at the end of the line.']);return o};
+const POS=()=>S('pos','Where on the line',[['any','Anywhere'],['start','At the start'],['end','At the end'],['full','The whole line']]);
+const HX='[0-9A-Fa-f]{1,4}';
+const CP={
+ip:['IPv4-style address',[['(','Starts a group.'],['\\d{1,3}','One to three digits.'],['\\.','A literal dot. The backslash stops . meaning any character.'],[')','Ends the group.'],['{3}','The group repeats exactly three times.'],['\\d{1,3}','The last one to three digits.']]],
+ipv6:['IPv6 address',[['(?:','Starts a group of alternatives. Each line below is one way to write an IPv6 address.'],['(?:'+HX+':){7}'+HX+'','Full form: eight groups of up to four hex digits, separated by colons.'],['|','Or.'],[''+HX+':(?::'+HX+'){1,6}','One group, then :: (a run of zeros left out) and one to six more groups.'],['|','Or.'],['(?:'+HX+':){1,2}(?::'+HX+'){1,5}','One or two groups, then :: and up to five more.'],['|','Or.'],['(?:'+HX+':){1,3}(?::'+HX+'){1,4}','Up to three groups, then :: and up to four more.'],['|','Or.'],['(?:'+HX+':){1,4}(?::'+HX+'){1,3}','Up to four groups, then :: and up to three more.'],['|','Or.'],['(?:'+HX+':){1,5}(?::'+HX+'){1,2}','Up to five groups, then :: and one or two more.'],['|','Or.'],['(?:'+HX+':){1,6}:'+HX+'','Up to six groups, then :: and one more.'],['|','Or.'],[':(?::'+HX+'){1,7}','Starts with ::, followed by one to seven groups, like ::1.'],['|','Or.'],['(?:'+HX+':){1,7}:','Ends with ::, like fe80::.'],['|','Or.'],['::','Just :: on its own: all zeros.'],[')','Ends the group.']]],
+email:['Email address',[['[\\w.+-]+','One or more letters, digits, dots, plus signs or hyphens.'],['@','A literal @.'],['[\\w-]+(?:\\.[\\w-]+)*','The domain, with optional dotted parts.'],['\\.[A-Za-z]{2,}','A dot, then an ending of two or more letters.']]],
+date:['Date (YYYY-MM-DD)',[['\\d{4}','Year: four digits.'],['-','A hyphen.'],['(?:0[1-9]|1[0-2])','Month: 01 to 12.'],['-','A hyphen.'],['(?:0[1-9]|[12]\\d|3[01])','Day: 01 to 31.']]],
+dateus:['Date (MM-DD-YYYY)',[['(?:0[1-9]|1[0-2])','Month: 01 to 12.'],['-','A hyphen.'],['(?:0[1-9]|[12]\\d|3[01])','Day: 01 to 31.'],['-','A hyphen.'],['\\d{4}','Year: four digits.']]],
+dateeu:['Date (DD-MM-YYYY)',[['(?:0[1-9]|[12]\\d|3[01])','Day: 01 to 31.'],['-','A hyphen.'],['(?:0[1-9]|1[0-2])','Month: 01 to 12.'],['-','A hyphen.'],['\\d{4}','Year: four digits.']]],
+time:['Time (HH:MM, 24 hour)',[['(?:[01]\\d|2[0-3])','Hours: 00 to 23.'],[':','A colon.'],['[0-5]\\d','Minutes: 00 to 59.']]],
+time12:['Time (12 hour, AM or PM)',[['(?:0?[1-9]|1[0-2])','Hour: 1 to 12, with an optional leading zero.'],[':','A colon.'],['[0-5]\\d','Minutes: 00 to 59.'],['\\s?','An optional space.'],['(?:AM|PM|am|pm)','AM or PM, in capitals or lower case.']]],
+phone:['US phone number',[['\\(?','An optional opening bracket.'],['\\d{3}','Three digits: the area code.'],['\\)?','An optional closing bracket.'],['[-. ]?','An optional dash, dot or space.'],['\\d{3}','Three digits.'],['[-. ]?','An optional dash, dot or space.'],['\\d{4}','The last four digits.']]],
+url:['Web address',[['https?','http, with an optional s.'],['://','These characters literally.'],['\\S+','One or more characters that are not whitespace.']]],
+mac:['MAC address',[['(?:','Starts a group.'],['[0-9A-Fa-f]{2}','Two hex digits: one byte.'],['[:-]','A colon or a hyphen between bytes.'],[')','Ends the group.'],['{5}','The group repeats five times.'],['[0-9A-Fa-f]{2}','The last byte: two hex digits.']]],
+hex:['Hex colour',[['#','A literal #.'],['[0-9a-fA-F]{6}','Exactly six hex digits.']]],
+zip:['US ZIP code',[['\\d{5}','Five digits.'],['(?:-\\d{4})?','An optional dash and four more digits.']]],
+int:['Whole number',[['-?','An optional minus sign.'],['\\d+','One or more digits.']]],
+dec:['Decimal number',[['-?\\d+','A whole part with an optional minus sign.'],['(?:\\.\\d+)?','An optional decimal part.']]],
+hash:['Hashtag',[['#','A literal #.'],['\\w+','One or more letters, digits or underscores.']]]};
+const CL={digit:['A digit','\\d','Any digit from 0 to 9.'],letter:['A letter','[A-Za-z]','Any English letter.'],word:['A word character','\\w','A letter, digit or underscore.'],space:['Whitespace','\\s','A space, tab or newline.'],any:['Any character','.','Any character except a newline.'],set:['My own set of characters','','']};
+const QT={one:['Exactly one',''],plus:['One or more','+'],star:['Zero or more','*'],opt:['Zero or one (optional)','?'],exact:['Exactly N','{n}'],range:['Between N and M','{n,m}']};
+const QN={'+':'One or more times.','*':'Zero or more times.','?':'Optional: zero or one time.'};
+const G=[
+{id:'common',name:'Common patterns',desc:'Pick something familiar, like an email address or a date, and get a ready-made pattern with every piece explained.',fields:[S('p','Match',Object.keys(CP).map(k=>[k,CP[k][0]])),POS()],
+build:v=>anch(v.pos,CP[v.p][1].map(a=>[...a]))},
+{id:'set',name:'Characters and repeats',desc:'Choose what kind of character to match and how many in a row.',fields:[S('c','Match',Object.keys(CL).map(k=>[k,CL[k][0]])),T('cust','My characters (for the last choice)','aeiou','aeiou'),C('neg','Anything except these (my own set)'),S('q','How many',Object.keys(QT).map(k=>[k,QT[k][0]]),'plus'),T('n','N','3','3'),T('m','M (for between)','5','5'),POS()],
+build:v=>{const o=[];if(v.c==='set'){const s=v.cust||'a';o.push(['['+(v.neg?'^':'')+escSet(s)+']',(v.neg?'Any one character except ':'Any one of ')+s+'.'])}else o.push([CL[v.c][1],CL[v.c][2]]);
+const n=v.n||'3',m=v.m||'5';if(v.q==='exact')o.push(['{'+n+'}','Exactly '+n+' times.']);else if(v.q==='range')o.push(['{'+n+','+m+'}','Between '+n+' and '+m+' times.']);else if(v.q!=='one')o.push([QT[v.q][1],QN[QT[v.q][1]]]);return anch(v.pos,o)}},
+{id:'words',name:'Choose between words',desc:'Match any one of several words, optionally as whole words only.',fields:[T('w','Words (separated by commas)','cat, dog, bird','cat, dog, bird'),C('wb','Whole words only',1),C('cap','Remember which one matched (capture group)'),POS()],
+build:v=>{const ws=(v.w||'word').split(',').map(s=>s.trim()).filter(Boolean);const o=[];if(v.wb)o.push(['\\b','A word boundary, so only whole words match.']);o.push([v.cap?'(':'(?:',v.cap?'Starts a capture group that remembers the match.':'Starts a group that does not remember the match.']);ws.forEach((w,i)=>{if(i)o.push(['|','Or.']);o.push([esc(w),'The text '+w+'.'])});o.push([')','Ends the group.']);if(v.wb)o.push(['\\b','A word boundary.']);return anch(v.pos,o)}},
+{id:'text',name:'Match my own text',desc:'Turn plain text into a safe pattern. Special characters are escaped for you.',fields:[T('t','Your text','price: $5.00 (sale)','price: $5.00 (sale)'),S('m','The line',[['has','Contains the text'],['start','Starts with the text'],['end','Ends with the text'],['full','Is exactly the text']])],
+build:v=>{const t=v.t||'text',o=[[esc(t),'Your text. Characters like . $ ( ) are escaped so they match literally.']];return anch(v.m==='has'?'any':v.m,o)}}
+];
+const CH=[
+{lv:'Beginner',q:'Match any line that contains the word cat.',yes:['cat','a cat sat','concatenate'],no:['dog','c a t'],ans:'cat',hint:'Type the letters you want to find.'},
+{lv:'Beginner',q:'Match a line that is exactly cat and nothing else.',yes:['cat'],no:['cats','a cat','concat'],ans:'^cat$',hint:'Anchor both ends of the line.',t:['^','cat','$'],x:['.','*']},
+{lv:'Beginner',q:'Match any line that contains a digit.',yes:['a1','42','x9y'],no:['abc','hello world'],ans:'\\d',hint:'There is a shorthand for a digit.',t:['\\d'],x:['\\w','\\s']},
+{lv:'Beginner',q:'Match lines made only of digits, at least one.',yes:['7','2026','00'],no:['','12a','a12','1 2'],ans:'^\\d+$',hint:'Anchors, a digit, and \u201cone or more\u201d.',t:['^','\\d','+','$'],x:['*','\\w']},
+{lv:'Beginner',q:'Match cat, cot or c9t: c, any one character, then t.',yes:['cat','cot','c9t'],no:['ct','coat','cart'],ans:'c.t',hint:'A dot matches any single character.',t:['c','.','t'],x:['*','\\d']},
+{lv:'Intermediate',q:'Match a line that is exactly five digits, like a ZIP code.',yes:['90210','12345'],no:['1234','123456','9021a','a90210'],ans:'^\\d{5}$',hint:'{5} means exactly five.',t:['^','\\d','{5}','$'],x:['+','\\w']},
+{lv:'Intermediate',q:'Match cat or dog, but only as whole words.',yes:['cat','a dog barks','the cat'],no:['concat','hotdog','bird'],ans:'\\b(cat|dog)\\b',hint:'\\b marks a word boundary. | means or.',t:['\\b','(','cat','|','dog',')','\\b'],x:['[',']']},
+{lv:'Intermediate',q:'Match color or colour: the u is optional.',yes:['color','colour','my colour'],no:['colr','colouur'],ans:'colou?r',hint:'? makes the thing before it optional.',t:['colo','u','?','r'],x:['*','+']},
+{lv:'Intermediate',q:'Match a whole line shaped like 2026-12-15: 4 digits, 2 digits, 2 digits, with hyphens.',yes:['2026-12-15','1999-01-31'],no:['26-12-15','2026/12/15','2026-1-5','x2026-12-15'],ans:'^\\d{4}-\\d{2}-\\d{2}$',hint:'Three digit groups joined by hyphens.',t:['^','\\d{4}','-','\\d{2}','-','\\d{2}','$'],x:['\\d{3}','\\.']},
+{lv:'Intermediate',q:'Match a whole line that is a hex colour: # then exactly 6 hex digits.',yes:['#ff00aa','#A1B2C3'],no:['ff00aa','#ff00a','#gg00aa','#ff00aaa'],ans:'^#[0-9a-fA-F]{6}$',hint:'Use a character set for the hex digits.',t:['^','#','[0-9a-fA-F]','{6}','$'],x:['\\d','{3}']},
+{lv:'Advanced',q:'Match a simple email: word characters, an @, word characters, a dot, then 2+ letters. Whole line.',yes:['a@b.co','alice99@example.com'],no:['@example.com','alice@','alice@example','alice@example.c'],ans:'^\\w+@\\w+\\.[a-z]{2,}$',hint:'Escape the dot. {2,} means two or more.',t:['^','\\w+','@','\\w+','\\.','[a-z]','{2,}','$'],x:['.','\\d']},
+{lv:'Advanced',q:'Match a whole line of four numbers, 1 to 3 digits each, separated by dots (like 192.168.1.1).',yes:['192.168.1.1','10.0.0.255'],no:['192.168.1','1.2.3.4.5','a.b.c.d'],ans:'^(\\d{1,3}\\.){3}\\d{1,3}$',hint:'Repeat a group three times, then one more number.',t:['^','(','\\d{1,3}','\\.',')','{3}','\\d{1,3}','$'],x:['+','\\w']},
+{lv:'Advanced',q:'Match a whole line that does not contain the word error (negative lookahead).',yes:['all good','warning: disk'],no:['error','an error here'],ans:'^(?!.*error).*$',hint:'(?!...) fails if what follows it matches.',t:['^','(?!','.*','error',')','.*','$'],x:['(?=','\\d']},
+{lv:'Advanced',q:'Match any doubled letter, like the oo in book (use a backreference).',yes:['book','aab','xyyz'],no:['abc','abab'],ans:'(\\w)\\1',hint:'Capture one character, then repeat it with \\1.',t:['(','\\w',')','\\1'],x:['\\2','+']},
+{lv:'Intermediate',q:'Match a whole line written as a US date, MM-DD-YYYY, like 12-31-2026. Months run 01 to 12 and days 01 to 31.',yes:['12-31-2026','01-05-1999','10-10-2000'],no:['13-01-2026','12-32-2026','12/31/2026','1-5-2026'],ans:'^(0[1-9]|1[0-2])-(0[1-9]|[12]\\d|3[01])-\\d{4}$',hint:'Month: 0[1-9] or 1[0-2]. Day: 0[1-9], [12]\\d or 3[01]. Then four digits.',t:['^','(','0[1-9]','|','1[0-2]',')','-','(','0[1-9]','|','[12]\\d','|','3[01]',')','-','\\d{4}','$'],x:['\\d{2}','[0-31]']},
+{lv:'Intermediate',q:'Match a whole line written as DD-MM-YYYY, like 31-12-2026. Days run 01 to 31 and months 01 to 12.',yes:['31-12-2026','05-01-1999','10-10-2000'],no:['12-13-2026','32-01-2026','31/12/2026','5-1-2026'],ans:'^(0[1-9]|[12]\\d|3[01])-(0[1-9]|1[0-2])-\\d{4}$',hint:'The same parts as the US date, but the day comes first.',t:['^','(','0[1-9]','|','[12]\\d','|','3[01]',')','-','(','0[1-9]','|','1[0-2]',')','-','\\d{4}','$'],x:['\\d{2}','[0-31]']},
+{lv:'Intermediate',q:'Match a whole line that is a 12-hour time like 9:30 AM or 12:00 PM: hour 1 to 12 (a leading 0 is allowed), minutes 00 to 59, a space, then AM or PM.',yes:['9:30 AM','12:00 PM','07:45 PM'],no:['13:00 PM','9:60 AM','9:30','0:15 AM'],ans:'^(0?[1-9]|1[0-2]):[0-5]\\d (AM|PM)$',hint:'Hour: 0?[1-9] or 1[0-2]. Minutes: [0-5]\\d. End with (AM|PM).',t:['^','(','0?[1-9]','|','1[0-2]',')',':','[0-5]','\\d',' ','(','AM','|','PM',')','$'],x:['[0-9]{2}','\\w']},
+{lv:'Advanced',q:'Match a whole line that is a MAC address: six pairs of hex digits separated by colons or hyphens, like 00:1A:2B:3C:4D:5E.',yes:['00:1A:2B:3C:4D:5E','00-1a-2b-3c-4d-5e'],no:['00:1A:2B:3C:4D','00:1A:2B:3C:4D:5E:6F','00:1A:2B:3C:4D:5G','001A.2B3C.4D5E'],ans:'^([0-9A-Fa-f]{2}[:-]){5}[0-9A-Fa-f]{2}$',hint:'Repeat a group (a hex pair and a separator) five times, then one last pair.',t:['^','(','[0-9A-Fa-f]','{2}','[:-]',')','{5}','[0-9A-Fa-f]','{2}','$'],x:['{6}','\\d']},
+{lv:'Advanced',q:'Match a whole line that is a full IPv6 address: eight groups of 1 to 4 hex digits separated by colons. No :: shortcuts.',yes:['2001:0db8:85a3:0000:0000:8a2e:0370:7334','1:2:3:4:5:6:7:8'],no:['2001:db8::1','1:2:3:4:5:6:7','1:2:3:4:5:6:7:8:9','g:2:3:4:5:6:7:8'],ans:'^([0-9a-fA-F]{1,4}:){7}[0-9a-fA-F]{1,4}$',hint:'Seven groups that each end in a colon, then one final group.',t:['^','(','[0-9a-fA-F]','{1,4}',':',')','{7}','[0-9a-fA-F]','{1,4}','$'],x:['{8}','\\d']},
+{lv:'Advanced',q:'Command line: match a whole line of exactly three digits, written so that grep -E accepts it. grep -E has no \\d, so use a character set.',yes:['123','007'],no:['12','1234','12a',''],ans:'^[0-9]{3}$',hint:'Use [0-9] where you would normally write \\d.',t:['^','[0-9]','{3}','$'],x:['\\d','\\w'],ban:/\\[dws]/i,banMsg:'That works in JavaScript, but grep -E has no \\d, \\w or \\s. Use a character set like [0-9] instead.'},
+{lv:'Advanced',q:'Command line: match a whole line that is cat or dog, written so that grep -E and sed -E accept it. They have no (?: ) group, so use a plain ( ).',yes:['cat','dog'],no:['cats','bird','cat dog',''],ans:'^(cat|dog)$',hint:'A normal group with | inside it.',t:['^','(','cat','|','dog',')','$'],x:['(?:','\\b'],ban:/\(\?/,banMsg:'grep -E and sed -E do not know (?: ). Use a plain ( ) group instead.'}
+];
+const QM=[
+{c:'^\\d+$',r:'A whole line of digits, at least one',w:['Any string that contains a digit','Exactly one digit','Digits followed by a dollar sign']},
+{c:'colou?r',r:'The word color or colour',w:['Only colour','Any word that starts with col','colouur']},
+{c:'^[A-Z][a-z]+$',r:'One capitalised word, such as Hello',w:['Any uppercase letter','A word written in all capitals','Any line that contains a capital letter']},
+{c:'\\bcat\\b',r:'The word cat on its own, not inside concatenate',w:['Any text containing cat','The letters c, a and t in any order','cat at the start of a line only']},
+{c:'^\\s*$',r:'Blank lines, or lines that hold only whitespace',w:['Lines that start with a space','Lines containing any whitespace','Only completely empty strings']},
+{c:'(\\d{3})-(\\d{4})',r:'Digits like 555-1234, remembering both parts as capture groups',w:['Seven digits with no dash','Any three digits','Digits like 555-1234 with no groups remembered']},
+{c:'^(?!.*error)',r:'Lines that do not contain the word error',w:['Lines that start with error','Lines that contain error','Lines that end with error']},
+{c:'a{2,4}',r:'Two to four a letters in a row',w:['The exact text a{2,4}','Two, then four, a letters','An a followed by 2 to 4 other characters']},
+{c:'^([0-9A-Fa-f]{2}[:-]){5}[0-9A-Fa-f]{2}$',r:'A MAC address such as 00:1A:2B:3C:4D:5E',w:['An IPv4 address','A hex colour such as #ff00aa','Any six hex digits in a row']},
+{c:'^(0?[1-9]|1[0-2]):[0-5]\\d (AM|PM)$',r:'A 12-hour time such as 9:30 AM',w:['A 24-hour time such as 21:30','Any time followed by AM or PM, even 13:99 PM','A date such as 09-30-2026']},
+{c:'^(0[1-9]|1[0-2])-(0[1-9]|[12]\\d|3[01])-\\d{4}$',r:'A date written month-day-year, such as 12-31-2026',w:['A date written day-month-year, such as 31-12-2026','A date written year-month-day','Any three groups of digits joined by hyphens']},
+{c:'^([0-9a-fA-F]{1,4}:){7}[0-9a-fA-F]{1,4}$',r:'A full IPv6 address with all eight groups written out',w:['An IPv6 address that may use ::','An IPv4 address','A MAC address']},
+{pr:'What does this command do?',raw:1,c:"grep -E '^[0-9]+$' file.txt",r:'Prints the lines that contain only digits',w:['Counts the digits in the file','Deletes the lines that contain only digits','Prints just the digits from every line']},
+{pr:'What does this command do?',raw:1,c:"sed -E 's/[0-9]+/X/g' file.txt",r:'Prints the file with every run of digits replaced by X',w:['Replaces only the first run of digits on each line','Changes the file itself, replacing the digits with X','Deletes the lines that contain digits']},
+{pr:'What does this command do?',raw:1,c:"sed -E '/error/d' file.txt",r:'Prints the file without the lines that contain error',w:['Prints only the lines that contain error','Deletes the word error and keeps the rest of the line','Deletes the file if it contains error']},
+{pr:'What does this command do?',raw:1,c:"awk '$2 ~ /^[0-9]+$/' file.txt",r:'Prints the lines whose second column is all digits',w:['Prints the second column of every line','Prints the lines that contain a 2','Prints the lines that start with digits']},
+{pr:'What does this command list?',raw:1,c:"find . -regex '.*\\.log'",r:'Files whose whole path ends in .log',w:['Files named exactly .log','Lines inside files that end in .log','Files whose name starts with .log']},
+{pr:'Your regex uses \\d. Which option lets grep read it as written?',raw:1,c:'\\d{3}-\\d{4}',r:'grep -P',w:['grep -E','grep -w','grep -v']},
+{pr:'In the sed replacement, what does & mean?',raw:1,c:"sed -E 's/[0-9]+/<&>/g'",r:'The whole text that matched',w:['A literal ampersand','The first capture group','The end of the line']},
+{pr:'Does this command use regex?',raw:1,c:"find . -name '*.log'",r:'No: -name uses shell wildcards, where * means anything',w:['Yes: * means zero or more of the previous character','Yes: it is extended regex','Only when you add -E']},
+{pr:'Why is the pattern wrapped in single quotes?',raw:1,c:"grep -E '(cat|dog)s?' pets.txt",r:'So the shell does not change characters like ( ) | and ?',w:['So grep ignores upper and lower case','So grep reads the pattern from a file','So the pattern matches whole words only']}
+];
+/*DOM*/
+let cur=G[0],PAT={p:'',f:''};const vals={};G.forEach(g=>{vals[g.id]={};g.fields.forEach(f=>vals[g.id][f.id]=f.def)});
+let mode='gen',pi=0,Z=null;const solved=new Set((()=>{try{return JSON.parse(sk('rx-solved')||'[]')}catch(e){return[]}})());
+const saveS=()=>ss('rx-state',JSON.stringify({vals,cur:cur.id,mode,pi,fl:['i','g','m'].map(k=>$('f'+k).checked),t:{p:$('tp')&&$('tp').value,t:$('tt')&&$('tt').value}}));
+const li=(c,t)=>mk('li',{},[mk('code',{textContent:c}),mk('span',{textContent:t})]);
+function list(){const b=$('list');b.textContent='';G.forEach(g=>{const e=mk('button',{className:'tool',type:'button',textContent:g.name});e.setAttribute('aria-current',g===cur);e.onclick=()=>{cur=g;list();form();render()};b.append(e)})}
+function form(){$('title').textContent=cur.name;$('desc').textContent=cur.desc;const box=$('fields');box.textContent='';cur.fields.forEach(f=>{const v=vals[cur.id];let el;
+if(f.t==='check'){el=mk('input',{type:'checkbox',checked:v[f.id]});el.onchange=()=>{v[f.id]=el.checked;render()};box.append(mk('label',{className:'c'},[el,f.label]))}
+else{if(f.t==='select'){el=mk('select');f.opts.forEach(o=>el.append(mk('option',{value:o[0],textContent:o[1]})));el.value=v[f.id]}else el=mk('input',{type:'text',placeholder:f.ph,value:v[f.id],spellcheck:false,autocapitalize:'off',autocomplete:'off'});
+el.oninput=el.onchange=()=>{v[f.id]=el.value;render()};box.append(mk('label',{className:'f'},[f.label,el]))}})}
+function render(){const parts=cur.build(vals[cur.id]);const fl=['i','g','m'].filter(k=>$('f'+k).checked).join('');const cmd=$('cmd');cmd.textContent='';
+cmd.append(mk('span',{className:'ps',textContent:'/'}));parts.forEach((p,i)=>cmd.append(mk('span',{className:'p'+(i%5),textContent:p[0]})));cmd.append(mk('span',{className:'ps',textContent:'/'+fl}));
+PAT={p:parts.map(p=>p[0]).join(''),f:fl};const lg=$('legend');lg.textContent='';parts.forEach(p=>lg.append(li(p[0],p[1])));
+const [,err]=tryRe(PAT.p,fl);$('warn').textContent='';if(err)$('warn').append(mk('div',{className:'warn',textContent:'This pattern is not valid: '+err}));saveS()}
+$('copy').onclick=async()=>{const t='/'+PAT.p+'/'+PAT.f;try{await navigator.clipboard.writeText(t)}catch(e){const a=mk('textarea',{value:t});document.body.append(a);a.select();try{document.execCommand('copy')}catch(_){}a.remove()}$('copy').textContent='Copied';setTimeout(()=>$('copy').textContent='Copy regex',1400)};
+['fi','fg','fm'].forEach(i=>$(i).onchange=render);
+$('tocli').onclick=()=>{cli.p=PAT.p;cli.i=PAT.f.includes('i');ss('rx-cli',JSON.stringify(cli));show('cli');if($('cpat')){$('cpat').value=cli.p;$('cign').checked=cli.i;updC()}};
+$('totest').onclick=()=>{show('tst');$('tp').value=PAT.p;['i','g','m','s'].forEach(k=>$('x'+k).checked=PAT.f.includes(k));runT()};
+/* ---- Test tab ---- */
+function buildT(){const b=$('tbox');
+const inp=mk('input',{type:'text',id:'tp',value:'\\b\\w+@\\w+\\.\\w+\\b',spellcheck:false,autocapitalize:'off',autocomplete:'off'});inp.setAttribute('aria-label','Regex pattern');
+const fl=mk('div',{className:'acts'});[['g','global (all matches)'],['i','ignore case'],['m','multiline'],['s','dot matches newline']].forEach(([k,t])=>{const c=mk('input',{type:'checkbox',id:'x'+k,checked:k==='g'});c.onchange=runT;fl.append(mk('label',{className:'c'},[c,k+': '+t]))});
+const ta=mk('textarea',{id:'tt',rows:6,value:'Contact alice@example.com or bob@mail.org.\nCall 555-1234 before 5pm.\nNot an email: user@host'});ta.setAttribute('aria-label','Sample text');ta.oninput=runT;inp.oninput=runT;
+b.append(mk('div',{className:'card'},[mk('h2',{textContent:'Test a regex live'}),mk('p',{className:'d',textContent:'Type a pattern and some text. Matches are highlighted as you type.'}),mk('div',{className:'term'},[mk('span',{textContent:'/'}),inp]),fl,mk('label',{className:'f',style:'margin-top:12px'},['Sample text',ta]),mk('div',{id:'tout'})]));
+const cs=[['.','Any character except a newline'],['\\d  \\w  \\s','A digit, a word character, a whitespace'],['\\D  \\W  \\S','The opposites of those three'],['[abc]  [^abc]  [a-z]','One of these, none of these, a range'],['^  $','Start and end of the line'],['\\b','A word boundary'],['*  +  ?','Zero or more, one or more, optional'],['{3}  {2,5}','Exactly 3, between 2 and 5'],['( )  (?: )','Capture group, plain group'],['|','Or'],['\\1','Repeat what group 1 matched'],['(?=x)  (?!x)','Followed by x, not followed by x']];
+const ul=mk('ul',{className:'legend'});cs.forEach(c=>ul.append(li(c[0],c[1])));b.append(mk('div',{className:'card'},[mk('h2',{textContent:'Cheat sheet'}),ul]))}
+function runT(){const o=$('tout');if(!o)return;o.textContent='';const p=$('tp').value,t=$('tt').value;const g=$('xg').checked;const f=['i','m','s'].filter(k=>$('x'+k).checked).join('')+'g';
+const [re,err]=tryRe(p,f);if(err){o.append(mk('div',{className:'fb no',textContent:'Not a valid pattern: '+err}));saveS();return}
+if(!p){o.append(mk('div',{className:'fb',textContent:'Type a pattern to begin.'}));saveS();return}
+let ms=[];for(const m of t.matchAll(re)){ms.push(m);if(!g||ms.length>=500)break}
+const pre=mk('div',{className:'prev mono'});let last=0;ms.forEach(m=>{if(m.index>last)pre.append(t.slice(last,m.index));if(m[0].length)pre.append(mk('mark',{textContent:m[0]}));last=m.index+m[0].length});pre.append(t.slice(last));
+o.append(mk('p',{className:'d',textContent:ms.length+(ms.length===1?' match':' matches')+(g?'':' (first only)'),style:'margin:14px 0 6px'}),pre);
+if(ms.length){const ul=mk('ul',{className:'legend',style:'margin-top:12px'});ms.slice(0,30).forEach((m,i)=>{let d='at position '+m.index;if(m.length>1)d+='; '+m.slice(1).map((x,j)=>'group '+(j+1)+': '+(x===undefined?'(none)':JSON.stringify(x))).join(', ');ul.append(li(m[0]===''?'(empty)':m[0],d))});o.append(ul)}saveS()}
+/* ---- examples helper ---- */
+const dsp=s=>s===''?'(empty)':s;
+function exList(c){const rows=[];const w=mk('div',{className:'ex'});const add=(s,yes)=>{const r=mk('div',{className:'row'},[mk('code',{textContent:dsp(s)}),mk('span',{textContent:yes?'should match':'should not match',className:'tag'}),mk('span',{className:'res',textContent:''})]);rows.push([r,s,yes]);w.append(r)};c.yes.forEach(s=>add(s,true));c.no.forEach(s=>add(s,false));
+return{el:w,run:pat=>{const [re,err]=tryRe(pat);if(err)return{err};let bad=0;const banned=!!(c.ban&&c.ban.test(pat));rows.forEach(([r,s,y])=>{const ok=re.test(s)===y;if(!ok)bad++;const x=r.lastChild;x.textContent=ok?'\u2713 correct':(y?'\u2717 missed it':'\u2717 matched it');r.className='row '+(ok?'good':'bad')});return{bad,banned}}}}
+const passes=(c,pat)=>{const [re,err]=tryRe(pat);return!err&&!(c.ban&&c.ban.test(pat))&&c.yes.every(s=>re.test(s))&&c.no.every(s=>!re.test(s))};
+/* ---- Practice ---- */
+const nav=(n,cb,mark)=>{const d=mk('div',{className:'pnav'});for(let i=0;i<n;i++){const b=mk('button',{type:'button',textContent:i+1,className:mark(i)?'done':'',onclick:()=>cb(i)});b.setAttribute('aria-current',i===pi);d.append(b)}return d};
+function renderP(){const b=$('pbox'),c=CH[pi];b.textContent='';
+b.append(mk('div',{className:'d',textContent:'Solved '+solved.size+' of '+CH.length+'. Write one pattern that matches every \u201cshould match\u201d line and none of the others.',style:'color:var(--mute)'}),mk('div',{className:'pbar'},[mk('i',{style:'width:'+(solved.size/CH.length*100)+'%'})]),nav(CH.length,i=>{pi=i;renderP()},i=>solved.has(i)));
+const inp=mk('input',{type:'text',placeholder:'your regex',spellcheck:false,autocapitalize:'off',autocomplete:'off'});inp.setAttribute('aria-label','Your regex');const ex=exList(c);const fb=mk('div',{className:'fb',hidden:true});fb.setAttribute('aria-live','polite');
+const show2=(cls,n)=>{fb.hidden=false;fb.className='fb '+cls;fb.textContent='';n.forEach(x=>fb.append(x))};
+const check=()=>{const [pat]=parseIn(inp.value);if(!pat){show2('no',['Type a pattern first.']);return}const r=ex.run(pat);if(r.err){show2('no',['Not a valid pattern: '+r.err]);return}
+if(!r.bad&&r.banned){show2('no',[c.banMsg]);return}
+if(r.bad){show2('no',['Not yet: '+r.bad+(r.bad===1?' example is':' examples are')+' wrong. The marked rows show which.'])}else{solved.add(pi);ss('rx-solved',JSON.stringify([...solved]));show2('ok',['Correct. A typical answer: ',mk('code',{textContent:c.ans})]);const a=b.querySelectorAll('.pnav button')[pi];a.className='done';b.firstChild.textContent='Solved '+solved.size+' of '+CH.length+'.';b.querySelector('.pbar i').style.width=solved.size/CH.length*100+'%'}};
+inp.onkeydown=e=>{if(e.key==='Enter')check()};
+const acts=mk('div',{className:'acts'},[qb('Check',check,'main'),qb('Hint',()=>show2('no',['Hint: '+c.hint])),qb('Show answer',()=>show2('no',['Answer: ',mk('code',{textContent:c.ans}),' (not counted as solved)'])),qb('Test it',()=>{show('tst');$('tp').value=inp.value||c.ans;runT()})]);
+if(pi<CH.length-1)acts.append(qb('Next challenge',()=>{pi++;renderP()}));
+b.append(mk('div',{className:'card'},[mk('span',{className:'pill',textContent:c.lv}),mk('h2',{className:'pq',textContent:c.q}),ex.el,mk('div',{className:'term',style:'margin-top:14px'},[mk('span',{textContent:'/'}),inp]),acts,fb]));saveS()}
+/* ---- Build (scored test) ---- */
+const KN={a:'Assemble the regex',t:'Write the regex',m:'Explain the regex'};
+const best=()=>+sk('rx-best')||0;
+function startQ(){const withT=shuf(CH.filter(c=>c.t)),a=withT.slice(0,4),rest=shuf(CH.filter(c=>!a.includes(c))).slice(0,4);Z={qs:shuf([...a.map(c=>({k:'a',max:10,c})),...rest.map(c=>({k:'t',max:15,c})),...shuf(QM).slice(0,4).map(o=>({k:'m',max:10,...o}))]),i:0,pts:0,bonus:0,streak:0,res:[]};renderQ()}
+function renderQ(){const b=$('qbox');b.textContent='';
+if(!Z){const bs=best();b.append(mk('div',{className:'card'},[mk('h2',{textContent:'Test what you know'}),mk('p',{className:'d',textContent:'Twelve questions: assemble regexes from parts, write them from scratch, and explain what a pattern or a command-line command does.'}),mk('ul',{className:'miss'},[mk('li',{textContent:'Full points for a first-try answer; half points for a second try on assemble and write questions.'}),mk('li',{textContent:'Each correct first try in a row adds a streak bonus.'}),mk('li',{textContent:bs?'Your best score: '+bs+'%.':'No score yet. Set the first one.'})]),mk('div',{className:'acts'},[qb('Start test',startQ,'main')])]));return}
+if(Z.i>=Z.qs.length)return resultsQ(b);
+const q=Z.qs[Z.i];let tries=1,locked=false;
+b.append(mk('div',{className:'stats'},[mk('span',{innerHTML:'Question <b>'+(Z.i+1)+'</b> of '+Z.qs.length}),mk('span',{innerHTML:'Score <b>'+(Z.pts+Z.bonus)+'</b>'}),mk('span',{innerHTML:'Streak <b>'+Z.streak+'</b>'})]),mk('div',{className:'pbar'},[mk('i',{style:'width:'+Z.i/Z.qs.length*100+'%'})]));
+const fb=mk('div',{className:'fb',hidden:true});fb.setAttribute('aria-live','polite');const acts=mk('div',{className:'acts'}),body=mk('div');
+const text=q.k==='m'?(q.pr||'What does this regex match?'):q.c.q;
+const card=mk('div',{className:'card'},[mk('span',{className:'pill',textContent:KN[q.k]+' ('+q.max+' points)'}),mk('h2',{className:'pq',textContent:text}),body,acts,fb]);
+const show2=(cls,n)=>{fb.hidden=false;fb.className='fb '+cls;fb.textContent='';n.forEach(x=>fb.append(x))};
+const at=q.k==='m'?q.r:q.c.ans;
+const done=(ok,tr)=>{locked=true;let pts=0,bn=0;if(ok){pts=tr===1?q.max:Math.round(q.max/2);if(tr===1){Z.streak++;bn=Math.min(10,(Z.streak-1)*2)}else Z.streak=0}else Z.streak=0;Z.pts+=pts;Z.bonus+=bn;Z.res.push({k:q.k,max:q.max,pts,q:q.k==='m'?q.c:q.c.q,at,ok});
+card.querySelectorAll('button,input').forEach(e=>e.disabled=true);acts.textContent='';acts.append(qb(Z.i<Z.qs.length-1?'Next question':'See results',()=>{Z.i++;renderQ()},'main'));
+show2(ok?'ok':'no',[(ok?'Correct. +'+pts+(bn?' plus '+bn+' streak bonus':'')+'. ':'Not this time. ')+(q.k==='m'?'Answer: ':'A typical answer: '),mk('code',{textContent:at})]);const s=b.querySelector('.stats');s.children[1].innerHTML='Score <b>'+(Z.pts+Z.bonus)+'</b>';s.children[2].innerHTML='Streak <b>'+Z.streak+'</b>'};
+const wrong=m=>{if(tries<2){tries++;show2('no',[m+' One more try for half points.'])}else done(false,2)};
+if(q.k==='m'){body.append(mk('div',{className:'term'},[mk('code',{textContent:q.raw?q.c:'/'+q.c+'/',style:'color:var(--term-ink);padding:8px 4px;word-break:break-all'})]));const o=mk('div',{className:'opts'});shuf([q.r,...q.w]).forEach(t=>{const e=mk('button',{type:'button',className:'opt',textContent:t});e.onclick=()=>{if(locked)return;const ok=t===q.r;e.classList.add(ok?'right':'wrong');if(!ok)[...o.children].forEach(x=>{if(x.textContent===q.r)x.classList.add('right')});done(ok,1)};o.append(e)});body.append(o)}
+else{const ex=exList(q.c);body.append(ex.el);
+if(q.k==='a'){const chips=shuf([...q.c.t,...q.c.x].map((t,id)=>({t,id})));let sel=[];const tray=mk('div',{className:'tray'}),pool=mk('div',{className:'chips'});
+const draw=()=>{tray.textContent='';pool.textContent='';sel.forEach(c=>tray.append(mk('button',{type:'button',className:'chip',textContent:c.t,onclick:()=>{if(locked)return;sel=sel.filter(s=>s!==c);draw()}})));if(!sel.length)tray.append(mk('span',{textContent:'Tap the parts below, in order, to build the regex',style:'color:#93a3b0;font-size:.9rem'}));chips.filter(c=>!sel.includes(c)).forEach(c=>pool.append(mk('button',{type:'button',className:'chip',textContent:c.t,onclick:()=>{if(locked)return;sel.push(c);draw()}})))};draw();body.append(tray,pool);
+acts.append(qb('Check',()=>{if(locked)return;if(!sel.length){show2('no',['Add some parts first.']);return}const pat=sel.map(c=>c.t).join('');const r=ex.run(pat);passes(q.c,pat)?done(true,tries):wrong(!r.bad&&r.banned?q.c.banMsg:'Not quite. The marked rows show what went wrong.')},'main'),qb('Clear',()=>{if(locked)return;sel=[];draw()}))}
+else{const inp=mk('input',{type:'text',placeholder:'your regex',spellcheck:false,autocapitalize:'off',autocomplete:'off'});inp.setAttribute('aria-label','Your regex');body.append(mk('div',{className:'term',style:'margin-top:14px'},[mk('span',{textContent:'/'}),inp]));
+const chk=()=>{if(locked)return;const [pat]=parseIn(inp.value);if(!pat){show2('no',['Type a pattern first.']);return}const r=ex.run(pat);if(r.err){show2('no',['Not a valid pattern: '+r.err]);return}passes(q.c,pat)?done(true,tries):wrong(!r.bad&&r.banned?q.c.banMsg:'Not yet. The marked rows show what went wrong.')};inp.onkeydown=e=>{if(e.key==='Enter')chk()};acts.append(qb('Check',chk,'main'));setTimeout(()=>inp.focus(),0)}}
+b.append(card)}
+function resultsQ(b){const base=Z.qs.reduce((s,q)=>s+q.max,0),tot=Z.pts+Z.bonus,pct=Math.min(100,Math.round(tot/base*100)),prev=best();let nb=false;if(pct>prev){nb=true;ss('rx-best',String(pct))}
+const lab=pct>=90?'Expert':pct>=75?'Solid':pct>=55?'Getting there':'Keep practising';
+const br=mk('div',{className:'brk'});Object.keys(KN).forEach(k=>{const r=Z.res.filter(x=>x.k===k);br.append(mk('div',{},[KN[k],mk('b',{textContent:r.reduce((s,x)=>s+x.pts,0)+' of '+r.reduce((s,x)=>s+x.max,0)})]))});br.append(mk('div',{},['Streak bonus',mk('b',{textContent:'+'+Z.bonus})]));
+const miss=Z.res.filter(x=>!x.ok);const card=mk('div',{className:'card'},[mk('div',{className:'big',textContent:pct+'%'}),mk('h2',{textContent:lab+(nb?'. New best score!':'')}),mk('p',{className:'d',textContent:tot+' points out of '+base+' base points. Best so far: '+Math.max(pct,prev)+'%.'}),br]);
+if(miss.length){card.append(mk('h2',{textContent:'Review what you missed',style:'font-size:1.05rem'}));const ul=mk('ul',{className:'miss'});miss.forEach(m=>ul.append(mk('li',{},[m.q+' ',mk('br'),mk('code',{textContent:m.at})])));card.append(ul)}else card.append(mk('p',{textContent:'No misses. Every question was answered correctly.'}));
+card.append(mk('div',{className:'acts'},[qb('Play again',startQ,'main'),qb('Practice more',()=>show('prc')),qb('Back to generator',()=>show('gen'))]));b.append(card)}
+/* ---- Command line tab ---- */
+const CLI_DEF={p:'^[0-9]{3}-[0-9]{4}$',f:'file.txt',r:'X',i:false};
+const cli={...CLI_DEF};try{Object.assign(cli,JSON.parse(sk('rx-cli')||'{}'))}catch(e){}
+const shq=s=>"'"+s.replace(/'/g,"'\\''")+"'";
+const fq=f=>/^[\w.\/-]+$/.test(f)?f:shq(f);
+const POSIXC=['alnum','alpha','blank','cntrl','digit','graph','lower','print','punct','space','upper','xdigit'];
+const escSl=s=>{let o='',inB=false;for(let i=0;i<s.length;i++){const c=s[i];if(c==='\\'){o+=c+(s[i+1]||'');i++;continue}if(inB&&c==='['&&s[i+1]===':'){const e=s.indexOf(':]',i);if(e>0){o+=s.slice(i,e+2);i=e+1;continue}}if(c==='['&&!inB){inB=true;o+=c;if(s[i+1]==='^'){o+='^';i++}if(s[i+1]===']'){o+=']';i++}continue}if(c===']'&&inB)inB=false;o+=c==='/'?'\\/':c}return o};
+const escRep=s=>s.replace(/\\\//g,'/').replace(/\//g,'\\/');
+function toERE(p){const notes=[],bad=[];let o='',inB=false;
+for(let i=0;i<p.length;i++){const c=p[i],n=p[i+1];
+if(c==='\\'){const IN={d:'0-9',w:'[:alnum:]_',s:'[:space:]'},OUT={d:'[0-9]',w:'[[:alnum:]_]',s:'[[:space:]]'},NG={D:'[^0-9]',W:'[^[:alnum:]_]',S:'[^[:space:]]'};
+if(IN[n]){o+=inB?IN[n]:OUT[n];notes.push('\\'+n+' became '+OUT[n])}
+else if(NG[n]){if(inB){bad.push('\\'+n+' inside [ ]');o+=c+n}else{o+=NG[n];notes.push('\\'+n+' became '+NG[n])}}
+else if(n==='p'||n==='P'||n==='u'||n==='k'||n==='A'||n==='z'||n==='Z'){bad.push('\\'+n);o+=c+n}
+else o+=c+(n||'');i++;continue}
+if(inB){if(c==='['&&n===':'){const e=p.indexOf(':]',i);if(e>0){o+=p.slice(i,e+2);i=e+1;continue}}if(c===']')inB=false;o+=c;continue}
+if(c==='['){inB=true;o+=c;if(n==='^'){o+='^';i++}if(p[i+1]===']'){o+=']';i++}continue}
+if(c==='('&&n==='?'){if(p[i+2]===':'){o+='(';i+=2;notes.push('(?: ) became ( )')}else{bad.push('(?'+(p[i+2]||'')+' group');o+=c}continue}
+if(c==='?'&&/[*+?}]$/.test(o)&&!/\\[*+?}]$/.test(o)&&p[i-1]!=='\\'){bad.push('a lazy quantifier (like +? or *?)');o+=c;continue}
+o+=c}
+return{p:o,notes:[...new Set(notes)],bad:[...new Set(bad)]}}
+function toBRE(p){let o='',inB=false;for(let i=0;i<p.length;i++){const c=p[i],n=p[i+1];if(c==='\\'){if(n&&'(){}|+?'.includes(n))o+=n;else o+=c+(n||'');i++;continue}if(inB){if(c==='['&&n===':'){const e=p.indexOf(':]',i);if(e>0){o+=p.slice(i,e+2);i=e+1;continue}}if(c===']')inB=false;o+=c;continue}if(c==='['){inB=true;o+=c;if(n==='^'){o+='^';i++}if(p[i+1]===']'){o+=']';i++}continue}o+='(){}|+?'.includes(c)?'\\'+c:c}return o}
+const copyTxt=async(t,btn)=>{try{await navigator.clipboard.writeText(t)}catch(e){const a=mk('textarea',{value:t});document.body.append(a);a.select();try{document.execCommand('copy')}catch(_){}a.remove()}const o=btn.textContent;btn.textContent='Copied';setTimeout(()=>btn.textContent=o,1400)};
+const crow=(title,toks,note)=>{const cmd=toks.map(t=>t[0]).join(' ');const bt=mk('button',{type:'button',className:'mini',textContent:'Copy'});bt.onclick=()=>copyTxt(cmd,bt);
+const d=mk('div',{className:'crow'},[mk('div',{className:'ch'},[mk('b',{textContent:title}),bt]),mk('pre',{className:'cpre mono',textContent:cmd})]);
+const ul=mk('ul',{className:'legend'});toks.forEach(t=>ul.append(li(t[0],t[1])));d.append(ul);if(note)d.append(mk('p',{className:'d',textContent:note,style:'margin:8px 0 0'}));return d};
+const csec=(t,sub,kids)=>mk('div',{className:'card'},[mk('h2',{textContent:t}),mk('p',{className:'d',textContent:sub}),...kids]);
+function buildC(){const b=$('cbox');b._built=true;
+const mi=(id,v,ph)=>{const e=mk('input',{type:'text',id,value:v,placeholder:ph||'',spellcheck:false,autocapitalize:'off',autocomplete:'off'});return e};
+const ip=mi('cpat',cli.p,'your regex, without the slashes'),iff=mi('cfile',cli.f,'file.txt'),ir=mi('crep',cli.r,'replacement');
+const ic=mk('input',{type:'checkbox',id:'cign',checked:cli.i});
+const upd=()=>{cli.p=ip.value;cli.f=iff.value;cli.r=ir.value;cli.i=ic.checked;ss('rx-cli',JSON.stringify(cli));updC()};
+[ip,iff,ir].forEach(e=>e.oninput=upd);ic.onchange=upd;
+const fl=[['grep','Basic regex (BRE). The characters + ? | ( ) { } are plain text unless you put a backslash before them.'],['grep -E','Extended regex (ERE). The closest to what you build on this site, but with no \\d, no lookahead and no lazy quantifiers.'],['grep -P','Perl-style regex. Supports \\d, lookahead and lazy quantifiers. GNU grep only, so not on macOS.'],['sed, sed -E','Basic and extended regex, like grep and grep -E.'],['awk','Extended regex written between slashes. No backreferences.'],['find -regex','The pattern must match the whole path, not just the name. Add -regextype posix-extended for ERE.'],['find -name','Not regex at all: shell wildcards such as * and ?.'],['perl, rg, PowerShell','Perl-style regex, so \\d, lookahead and lazy quantifiers all work.']];
+const fu=mk('ul',{className:'legend'});fl.forEach(x=>fu.append(li(x[0],x[1])));
+b.append(csec('Regex on the command line','The pattern you build here is JavaScript style, which is close to Perl style. Most command-line tools use an older style, so a few pieces need translating. Type your pattern below and this page does the translating for you.',[mk('h2',{textContent:'Which style does each tool use?',style:'font-size:1.05rem;margin:4px 0 8px'}),fu]));
+const use=qb('Use the pattern from Generate',()=>{cli.p=PAT.p;cli.i=PAT.f.includes('i');ip.value=cli.p;ic.checked=cli.i;upd()});
+b.append(mk('div',{className:'card'},[mk('h2',{textContent:'Your pattern'}),mk('p',{className:'d',textContent:'Type a regex, or take the one you just built. The commands below update as you type.'}),mk('div',{className:'pgrid'},[mk('label',{className:'f'},['Regex',ip]),mk('label',{className:'f'},['File to search',iff]),mk('label',{className:'f'},['Replacement (for sed, awk, perl)',ir,mk('span',{className:'d',style:'display:block;font-size:.82rem;font-weight:400;line-height:1.4;margin-top:4px',textContent:'The text that replaces each match. Only sed, awk and perl use it. In sed, & means the whole match and \\1 means the first group. Leave it empty to delete the matches.'})])]),mk('label',{className:'c'},[ic,'Ignore upper and lower case']),mk('div',{className:'acts'},[use])]));
+b.append(mk('div',{id:'cout'}));updC()}
+function updC(){const o=$('cout');if(!o)return;o.textContent='';const p0=cli.p,file=fq(cli.f||'file.txt'),rep=cli.r,I=cli.i;
+if(!p0){o.append(mk('div',{className:'fb'},['Type a pattern to see the commands.']));return}
+const [,err]=tryRe(p0);if(err){o.append(mk('div',{className:'fb no',textContent:'That is not a valid pattern: '+err}));return}
+const E=toERE(p0),ere=E.p,bre=toBRE(ere);const hasBack=/\\[1-9]/.test(p0);
+if(E.notes.length)o.append(mk('div',{className:'fb ok',textContent:'Translated for grep -E, sed and awk: '+E.notes.join('; ')+'. These tools do not know the shorthand, but the POSIX versions work everywhere.'}));
+if(E.bad.length)o.append(mk('div',{className:'fb no',textContent:'This pattern uses '+E.bad.join(', ')+', which grep -E, sed -E, awk and find do not support. Use grep -P, perl, rg or PowerShell below, or rewrite the pattern.'}));
+const ok=!E.bad.length;
+const g=[];if(ok){const t=[['grep','Searches each line of the file and prints the lines that match.'],['-E','Extended regex: + ? | ( ) { } work without backslashes.']];if(I)t.push(['-i','Ignore upper and lower case.']);t.push([shq(ere),'The pattern. Single quotes stop the shell from changing it.']);t.push([file,'The file to search.']);g.push(crow('grep -E: print matching lines',t));
+const t2=[['grep','Searches each line of the file.']];if(I)t2.push(['-i','Ignore upper and lower case.']);t2.push([shq(bre),'The same pattern in basic style: the characters ( ) { } | + ? are escaped with a backslash, because plain grep treats them as ordinary text.']);t2.push([file,'The file to search.']);g.push(crow('grep without -E (basic style)',t2,'Plain grep needs \\+ \\? \\| on GNU/Linux. macOS grep does not understand them, so prefer grep -E.'))}
+{const t=[['grep','Searches each line of the file.'],['-P','Perl-style regex, so your pattern works as written, including \\d.']];if(I)t.push(['-i','Ignore upper and lower case.']);t.push([shq(p0),'The pattern exactly as you built it.']);t.push([file,'The file to search.']);g.push(crow('grep -P: Perl-style',t,'GNU grep (Linux) only. macOS grep has no -P.'))}
+const gu=mk('ul',{className:'legend',style:'margin-top:14px'});[['-n','Show line numbers.'],['-o','Print only the part that matched, not the whole line.'],['-c','Count the matching lines.'],['-v','Show the lines that do NOT match.'],['-w','Match whole words only.'],['-r','Search every file in a folder, for example grep -rE \'pattern\' .'],['-l','List only the names of the files that match.']].forEach(x=>gu.append(li(x[0],x[1])));
+o.append(csec('grep','Print the lines that match.',[...g,mk('h2',{textContent:'Handy grep options',style:'font-size:1.05rem;margin:16px 0 8px'}),gu]));
+if(ok){const s=[];const E1=escSl(ere),R=escRep(rep);const fi=I?'I':'';
+s.push(crow('sed: print only matching lines',[['sed','Stream editor: reads lines, changes them and prints the result.'],['-n','Print nothing unless asked to.'],['-E','Extended regex.'],[shq('/'+E1+'/'+fi+'p'),'/pattern/p prints the lines that match.'+(I?' The I after the slash ignores case (GNU sed).':'')],[file,'The input file.']]));
+s.push(crow('sed: replace every match',[['sed','Stream editor.'],['-E','Extended regex.'],[shq('s/'+E1+'/'+R+'/g'+fi),'s/find/replace/g. The g replaces every match on a line, not only the first. In the replacement, & stands for the whole match and \\1 for the first group.'],[file,'The input file. The original is not changed; the result is printed.']],'Add -i.bak to change the file itself and keep a backup copy. On macOS use -i .bak.'));
+s.push(crow('sed: delete matching lines',[['sed','Stream editor.'],['-E','Extended regex.'],[shq('/'+E1+'/'+fi+'d'),'/pattern/d deletes the lines that match.'],[file,'The input file.']]));
+s.push(crow('sed without -E (basic style)',[['sed','Stream editor.'],[shq('s/'+escSl(bre)+'/'+R+'/g'+fi),'The same replacement in basic style, with the special characters escaped.'],[file,'The input file.']]));
+o.append(csec('sed','Find and replace, or print and delete lines.',s))}
+if(ok&&!hasBack){const a=[];const awkE=ere.replace(/\\b/g,'\\y').replace(/\\B/g,'\\Y'),aw=awkE!==ere;const E1=escSl(awkE),pre=I?'BEGIN{IGNORECASE=1} ':'',R=rep.replace(/\\/g,'\\\\').replace(/"/g,'\\"');
+a.push(crow('awk: print matching lines',[['awk','Reads the file line by line and runs your program on each one.'],[shq(pre+'/'+E1+'/'),'A pattern between slashes: lines that match are printed.'],[file,'The input file.']],I?'IGNORECASE only works in gawk. Elsewhere, lower-case the line with tolower($0) ~ /pattern/.':''));
+a.push(crow('awk: match one column only',[['awk','Runs your program on each line.'],[shq(pre+'$2 ~ /'+E1+'/'),'$2 is the second column (split on spaces). ~ means matches; !~ means does not match.'],[file,'The input file.']],'Use -F, to split on commas instead of spaces.'));
+a.push(crow('awk: replace every match',[['awk','Runs your program on each line.'],[shq(pre+'{gsub(/'+E1+'/,"'+R+'"); print}'),'gsub replaces every match in the line. print then shows the changed line.'],[file,'The input file.']]));
+a.push(crow('awk: print only the matched part',[['awk','Runs your program on each line.'],[shq(pre+'{ if (match($0,/'+E1+'/)) print substr($0,RSTART,RLENGTH) }'),'match() finds the pattern and sets RSTART and RLENGTH. substr() cuts out just that piece.'],[file,'The input file.']]));
+o.append(csec('awk','Filter lines or columns, and replace text.',[...(aw?[mk('div',{className:'fb ok',textContent:'In gawk, \\b means a backspace, so word boundaries are written \\y (and \\B is \\Y). The commands below use \\y and need gawk, which is the awk on most Linux systems.'})]:[]),...a,mk('p',{className:'d',textContent:'awk has no \\d, so the translated pattern uses [0-9]. If a {3} style count does not work, your awk is probably mawk: install gawk.',style:'margin:12px 0 0'})]))}
+else if(ok&&hasBack)o.append(csec('awk','Filter lines or columns, and replace text.',[mk('div',{className:'fb no',textContent:'awk patterns cannot use backreferences like \\1. Use grep -E, sed -E or perl for this pattern.'})]));
+if(ok){const hasEnd=/(^|[^\\])\$$/.test(ere),inner=ere.replace(/^\^/,'').replace(/([^\\])\$$/,'$1').replace(/^\$$/,'').replace(/\\([1-8])/g,(m,d)=>'\\'+(+d+1));const hasStart=/^\^/.test(ere),full=(hasStart?'.*/(':'.*(')+inner+')'+(hasEnd?'':'.*');
+const f=[];f.push(crow('find: match the whole path with a regex',[['find','Walks through folders and lists what it finds.'],['.','Start in the current folder.'],['-regextype','Choose the regex style.'],['posix-extended','Extended style, like grep -E.'],[I?'-iregex':'-regex','The whole path, such as ./logs/app.log, must match this pattern.'],[shq(full),'Your pattern wrapped in .* so it can match anywhere in the path. A ^ at the start becomes .*/ so it still means the start of the file name, and a $ at the end still means the end of the path.']]));
+f.push(crow('find on macOS',[['find','Walks through folders.'],['-E','Extended regex (macOS and BSD).'],['.','Start in the current folder.'],[I?'-iregex':'-regex','The whole path must match.'],[shq(full),'The same wrapped pattern.']]));
+f.push(crow('find -name is not a regex',[['find','Walks through folders.'],['.','Start in the current folder.'],['-name','Matches the file name only.'],[shq('*.log'),'A shell wildcard: * means anything. For real regex, use -regex above.']]));
+o.append(csec('find','Find files by name. Careful: -name is not regex and -regex checks the whole path.',f))}
+const ps=p0.replace(/'/g,"''"),pe=escSl(p0).replace(/\\\//g,'\\/');
+const x=[];x.push(crow('perl: print matching lines',[['perl','Perl, which has the same regex style as this page.'],['-lne','Run the code on every line. -n loops over the lines, -e is the code, and -l trims the line ending so that \\s and \\D do not match it.'],[shq('print if /'+pe+'/'+(I?'i':'')),'Prints the line if the pattern matches.'],[file,'The input file.']]));
+x.push(crow('perl: replace every match',[['perl','Perl.'],['-lpe','Run the code on every line and print the result. -l trims and restores the line ending.'],[shq('s/'+pe+'/'+rep.replace(/\//g,'\\/')+'/g'+(I?'i':'')),'s/find/replace/g.'],[file,'The input file.']]));
+const rg=[['rg','ripgrep, a fast grep that uses Perl-like regex.']];if(hasBack)rg.push(['--pcre2','Turns on the PCRE2 engine, which ripgrep needs for backreferences like \\1.']);if(I)rg.push(['-i','Ignore case.']);rg.push([shq(p0),'The pattern as built.'],[file,'The file or folder.']);x.push(crow('ripgrep (rg)',rg));
+x.push(crow('bash: test a string',[['re='+shq(ere)+';','Keep the pattern in a variable, so the shell does not mangle ( ) or |.'],['[[ $text =~ $re ]]','=~ tests whether the text matches the extended regex.'],['&& echo yes','Runs only if it matched.']],'In bash, the captured groups are in the array BASH_REMATCH.'));
+x.push(crow('PowerShell',[['Select-String','Searches text. Its regex style is .NET, close to this page\u2019s.'],['-Pattern',''],["'"+ps+"'",'The pattern as built.'],['-Path',''],[file,'The file to search.']].concat(I?[]:[['-CaseSensitive','Select-String ignores case by default, so this keeps it exact.']])));
+o.append(csec('perl, ripgrep, bash and PowerShell','These take your pattern almost as you built it.',x));
+const pit=['Always put the pattern in single quotes in Linux and macOS shells, so the shell does not change characters like $ * ( ) or \\.','In CMD on Windows, use findstr instead. It has its own, smaller regex style.','grep -o prints only what matched, which makes grep a quick extractor.','Test a pattern in the Test tab first. Then take it here.','Greedy and lazy: grep, sed and awk always take the longest match. Only Perl-style tools can take the shortest with +? or *?.','GNU (Linux) and BSD (macOS) versions differ. When a command that works on Linux fails on a Mac, check -E, -P, \\b and -i first.'];
+const pu=mk('ul',{className:'miss'});pit.forEach(t=>pu.append(mk('li',{textContent:t})));o.append(csec('Good to know','Things that trip people up.',[pu]))}
+function renderC(){if(!$('cbox')._built)buildC();else updC()}
+function resetC(){Object.assign(cli,CLI_DEF);const b=$('cbox');if(b._built){$('cpat').value=cli.p;$('cfile').value=cli.f;$('crep').value=cli.r;$('cign').checked=false;updC()}}
+/* ---- tabs, reset, home, theme ---- */
+const TABS={gen:'gen',tst:'tst',cli:'cli',prc:'prc',qz:'qz'};
+function show(m){mode=m;Object.keys(TABS).forEach(k=>{$(k).hidden=k!==m;$('tab-'+k).setAttribute('aria-selected',String(k===m))});if(m==='prc')renderP();else if(m==='qz')renderQ();else if(m==='tst')runT();else if(m==='cli')renderC();saveS()}
+Object.keys(TABS).forEach(k=>$('tab-'+k).onclick=()=>show(k));
+const closeOv=()=>{$('ov').hidden=true;$('reset').focus()};
+$('reset').onclick=()=>{$('ov').hidden=false;$('rc').focus()};$('rc').onclick=closeOv;$('ov').onclick=e=>{if(e.target===$('ov'))closeOv()};
+$('rok').onclick=()=>{solved.clear();['rx-solved','rx-best','rx-state','rx-cli'].forEach(k=>{try{localStorage.removeItem(k)}catch(e){}});Z=null;pi=0;G.forEach(g=>g.fields.forEach(f=>vals[g.id][f.id]=f.def));cur=G[0];['fi','fg','fm'].forEach(i=>$(i).checked=i==='fg');$('tp').value='\\b\\w+@\\w+\\.\\w+\\b';$('tt').value='Contact alice@example.com or bob@mail.org.\nCall 555-1234 before 5pm.\nNot an email: user@host';['i','m','s'].forEach(k=>$('x'+k).checked=false);$('xg').checked=true;$('ov').hidden=true;resetC();list();form();render();show('gen');window.scrollTo(0,0)};
+const closeHome=()=>{$('ov2').hidden=true;$('home').focus()};
+$('home').onclick=e=>{e.preventDefault();$('ov2').hidden=false;$('hc').focus()};$('hc').onclick=closeHome;$('hgo').onclick=()=>setTimeout(()=>{$('ov2').hidden=true},0);$('ov2').onclick=e=>{if(e.target===$('ov2'))closeHome()};
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(!$('ov').hidden)closeOv();if(!$('ov2').hidden)closeHome()}});
+const mq=window.matchMedia&&matchMedia('(prefers-color-scheme: dark)');
+const getT=()=>{const s=sk('rx-theme');if(s==='dark'||s==='light')return s;return mq&&mq.matches?'dark':'light'};
+const setT=(t,keep)=>{document.documentElement.setAttribute('data-theme',t);$('theme').textContent=t==='dark'?'Light mode':'Dark mode';$('theme').setAttribute('aria-pressed',String(t==='dark'));if(keep)ss('rx-theme',t)};
+setT(getT());$('theme').onclick=()=>setT(document.documentElement.getAttribute('data-theme')==='dark'?'light':'dark',true);
+if(mq&&mq.addEventListener)mq.addEventListener('change',()=>{if(!sk('rx-theme'))setT(getT())});
+/* ---- start ---- */
+buildT();list();form();render();
+try{const s=JSON.parse(sk('rx-state')||'null');if(s){G.forEach(g=>{const sv=s.vals&&s.vals[g.id];if(sv)g.fields.forEach(f=>{if(f.id in sv&&typeof sv[f.id]===typeof f.def)vals[g.id][f.id]=sv[f.id]})});cur=G.find(g=>g.id===s.cur)||G[0];if(Array.isArray(s.fl))['fi','fg','fm'].forEach((i,n)=>$(i).checked=!!s.fl[n]);if(Number.isInteger(s.pi)&&s.pi>=0&&s.pi<CH.length)pi=s.pi;if(s.t){if(typeof s.t.p==='string')$('tp').value=s.t.p;if(typeof s.t.t==='string')$('tt').value=s.t.t}list();form();render();show(TABS[s.mode]||'gen')}}catch(e){}
+</script>
+</body>
+</html>
